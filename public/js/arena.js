@@ -31,8 +31,32 @@ export function createArena() {
       mesh.userData = { row, col }
       group.add(mesh)
       // Stable row-major address for future server updates.
-      tiles.push({ row, col, state: 'solid', mesh })
+      tiles.push({ row, col, state: '.', color, mesh })
     }
   }
-  return { group, tiles }
+  function sync(states) {
+    for (const [i, tile] of tiles.entries()) {
+      const state = states?.[i] ?? '.'
+      if (tile.state === state) continue
+      tile.state = state
+      const { mesh } = tile
+      if (state === 'x') {
+        tile.falling = performance.now()
+      } else {
+        mesh.visible = true
+        mesh.position.y = 0
+        mesh.material.color.set(state === '.' ? tile.color : state === '+' ? 0xffdf48 : 0xff635e)
+      }
+    }
+  }
+
+  function animate(now) {
+    for (const { mesh, state, falling } of tiles) {
+      if (state !== 'x' || !mesh.visible) continue
+      const t = Math.max(0, now - falling) / 480
+      mesh.position.y = -10 * t * t
+      mesh.visible = t < 1
+    }
+  }
+  return { group, sync, animate }
 }

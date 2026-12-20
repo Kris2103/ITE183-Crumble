@@ -16,7 +16,8 @@ if (!context) {
 function connect(game) {
   const socket = window.io()
   let active = false
-  const input = createInput(() => active)
+  let ready = false
+  const input = createInput(() => ready || active)
   let last = { x: 0, z: 0 }
   function sendInput() {
     if (!active || !socket.connected) return
@@ -27,21 +28,64 @@ function connect(game) {
   }
   for (const event of ['keydown','keyup','blur']) window.addEventListener(event, sendInput)
 
+  function update(frame) {
+    game.sync(frame)
+    if (frame) $('time').textContent = frame.seconds.toFixed(1) + ' s'
+  }
+
+  function results(room, host) {
+    const winner = room.standings.find(p => p.reason === 'winner')
+    $('#outcome').textContent = winner ? winner.name + ' wins!' : "It's a draw!"
+    $('#outcome').style.color = winner?.color ?? '#ffce64'
+    $('ol').replaceChildren(...room.standings.map(p => {
+      const item = document.createElement('li')
+      item.style.setProperty('--color', p.color)
+      item.dataset.rank = p.rank
+      const name = document.createElement('span')
+      name.textContent = p.name + (p.reason === 'left' ? ' (left)' : '')
+      const time = document.createElement('strong')
+      time.textContent = p.seconds.toFixed(2) + ' s'
+      item.append(name, time)
+      return item
+    }))
+    $('#again').hidden = $('#back').hidden = !host
+    $('#again').disabled = room.players.length < 2
+    $('#next').textContent = !host ? 'Waiting for the host…' :
+      room.players.length < 2 ? 'Return to the lobby to invite another player.' : ''
+  }
+
   function show(room) {
-    active = !!room?.active
-    document.body.classList.toggle('playing', active)
+    const host = room?.host === socket.id
+    const playing = room?.phase === 'playing'
+    const finished = room?.phase === 'finished'
+    ready = room?.phase === 'countdown'
+    active = playing && room.players.some(p => p.id === socket.id && p.alive)
+    const inGame = ready || playing
+    document.body.classList.toggle('playing', inGame)
     $('#home').hidden = !!room
-    $('#lobby').hidden = !room || active
+    $('#lobby').hidden = room?.phase !== 'lobby'
     $('#leave').hidden = !room
-    $('footer').hidden = !active
+    $('#results').hidden = !finished
+    $('#hud').hidden = !inGame
+    $('#countdown').hidden = !ready
+    $('#countdown').textContent = ready ? room.countdown : ''
+    $('footer').hidden = !ready && !active
     status.textContent = ''
     const preview = [{ id: 'preview', name: '', x: 0, z: 0 }]
-    game.roster(room?.players ?? preview, socket.id, active)
-    if (!active) {
+    game.roster(room?.players ?? preview, socket.id, inGame)
+    update(room)
+    if (!ready && !active) {
       input.clear()
       last = { x: 0, z: 0 }
     }
-    if (!room || active) return
+    if (!room) return
+    if (finished) return results(room, host)
+    if (inGame) {
+      $('#remaining').textContent = room.players.filter(p => p.alive).length + ' left'
+      $('#condition').textContent = ready ? 'Get ready' : active ? 'Alive' : 'Spectating'
+      sendInput()
+      return
+    }
     $('#invite').textContent = room.code
     $('#count').textContent = room.players.length + ' / 5'
     $('ul').replaceChildren(...room.players.map(player => {
@@ -55,7 +99,6 @@ function connect(game) {
       }
       return item
     }))
-    const host = room.host === socket.id
     $('#start').hidden = !host
     $('#start').disabled = room.players.length < 2
     $('#waiting').textContent = !host ? 'Waiting for the host to start…' :
@@ -82,6 +125,8 @@ function connect(game) {
     send('enter', { name, create: event.submitter === $('#create'), code: $('#code').value })
   }
   $('#start').onclick = () => send('start')
+  $('#again').onclick = () => send('start')
+  $('#back').onclick = () => send('lobby')
   $('#leave').onclick = () => send('leave')
   $('#copy').onclick = async () => {
     try {
@@ -93,7 +138,7 @@ function connect(game) {
     }
   }
   socket.on('room', show)
-  socket.on('positions', game.positions)
+  socket.on('frame', update)
   socket.on('notice', message => { status.textContent = message })
   socket.on('connect', () => show(null))
   socket.on('connect_error', () => { status.textContent = 'Cannot reach the server. Retrying…' })

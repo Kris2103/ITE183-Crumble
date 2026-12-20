@@ -1,4 +1,4 @@
-import * as T from '/vendor/three/three.module.js'
+﻿import * as T from '/vendor/three/three.module.js'
 import { createArena } from './arena.js'
 import { createPlayer, updatePlayer } from './player.js'
 
@@ -65,14 +65,26 @@ export function startGame(canvas, context) {
       canvas.parentElement.append(label)
       avatars.set(player.id, { model, label, position: { ...player }, target: player })
     }
-    for (const avatar of avatars.values()) avatar.label.hidden = !active
+    for (const player of players) {
+      const avatar = avatars.get(player.id)
+      avatar.label.hidden = !active || player.alive === false
+      if (player.alive !== false) {
+        avatar.model.visible = true
+        avatar.falling = null
+        if (!active) Object.assign(avatar.position, player)
+      }
+    }
     resize()
   }
 
-  function positions(snapshot) {
-    for (const player of snapshot) {
+  function sync(snapshot) {
+    arena.sync(snapshot?.tiles)
+    for (const player of snapshot?.players ?? []) {
       const avatar = avatars.get(player.id)
-      if (avatar) avatar.target = player
+      if (!avatar) continue
+      avatar.target = player
+      if (snapshot.phase === 'countdown') Object.assign(avatar.position, player)
+      if (!player.alive && avatar.falling == null) avatar.falling = performance.now()
     }
   }
 
@@ -81,12 +93,19 @@ export function startGame(canvas, context) {
   function frame(now) {
     const blend = 1 - Math.exp(-Math.max(0, now - previous) / 42)
     previous = now
-    for (const { model, position, target, label } of avatars.values()) {
+    arena.animate(now)
+    for (const { model, position, target, label, falling } of avatars.values()) {
       const dx = target.x - position.x
       const dz = target.z - position.z
       position.x += dx * blend
       position.z += dz * blend
       updatePlayer(model, position, now / 1000, Math.hypot(dx,dz) > .01)
+      if (falling != null) {
+        const t = Math.max(0, now - falling) / 600
+        model.position.y = -12 * t * t
+        model.rotation.z = t * 2
+        model.visible = t < 1
+      }
       if (!label.hidden) {
         point.set(position.x, 1.52, position.z).project(camera)
         label.style.left = (point.x + 1) * 50 + '%'
@@ -97,5 +116,5 @@ export function startGame(canvas, context) {
     requestAnimationFrame(frame)
   }
   requestAnimationFrame(frame)
-  return { roster, positions }
+  return { roster, sync }
 }

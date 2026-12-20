@@ -1,22 +1,10 @@
-﻿import { randomInt } from 'node:crypto'
+﻿import { HZ, depart, reset, setInput, simulate, snapshot } from './round.js'
+import { randomInt } from 'node:crypto'
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const colors = ['#a78bfa', '#60afff', '#ff91bf', '#6fe2bd', '#ffce64']
 const spawns = [[.5,.5], [-3.5,.5], [.5,-3.5], [.5,4.5], [4.5,.5]]
-const step = 1000 / 60
-const clamp = n => Math.max(-5.5, Math.min(5.5, n))
-
-export function direction(value) {
-  const { x, z } = value ?? {}
-  if (![x,z].every(n => Number.isFinite(n) && Math.abs(n) <= 1)) return { x: 0, z: 0 }
-  const length = Math.max(1, Math.hypot(x, z))
-  return { x: x / length, z: z / length }
-}
-
-export function advance(player) {
-  player.x = clamp(player.x + player.input.x * 4.5 / 60)
-  player.z = clamp(player.z + player.input.z * 4.5 / 60)
-}
+const step = 1000 / HZ
 
 export function attachRooms(io) {
   const rooms = new Map()
@@ -25,15 +13,16 @@ export function attachRooms(io) {
     do {
       code = Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('')
     } while (rooms.has(code))
-    const room = { code, active: false, players: new Map() }
+    const room = { code, players: new Map() }
+    reset(room)
     rooms.set(code, room)
     return room
   }
   const host = room => room.players.keys().next().value
   function publish(room) {
     io.to(room.code).emit('room', {
-      code: room.code, active: room.active, host: host(room),
-      players: Array.from(room.players.values(), ({ id, name, color, x, z }) => ({ id, name, color, x, z }))
+      ...snapshot(room), code: room.code, host: host(room), standings: room.standings,
+      players: Array.from(room.players.values(), ({ id, name, color, x, z, alive }) => ({ id, name, color, x, z, alive }))
     })
   }
 
@@ -51,30 +40,35 @@ export function attachRooms(io) {
         if (!/^[A-Z0-9]{6}$/.test(code)) return reject('Enter a six-character room code.')
         const target = rooms.get(code)
         if (!target) return reject('Room not found. Check the code.')
-        if (target.active) return reject('This game has already started.')
+        if (target.phase !== 'lobby') return reject('This game has already started.')
         if (target.players.size >= colors.length) return reject('This room is full.')
         room = target
       }
       const others = [...room.players.values()]
       const slot = colors.findIndex(color => !others.some(p => p.color === color))
       const [x,z] = spawns[slot]
-      room.players.set(socket.id, { id: socket.id, name, color: colors[slot], x, z, input: direction() })
+      room.players.set(socket.id, { id: socket.id, name, color: colors[slot], x, z, spawn: { x, z }, alive: true })
       socket.join(room.code)
       publish(room)
     })
     socket.on('start', () => {
-      if (!room || room.active || host(room) !== socket.id) return reject('Only the lobby host can start.')
+      if (!room || !['lobby', 'finished'].includes(room.phase) || host(room) !== socket.id) return reject('Only the lobby host can start.')
       if (room.players.size < 2) return reject('Wait for at least one more player.')
-      room.active = true
+      reset(room, true)
+      publish(room)
+    })
+    socket.on('lobby', () => {
+      if (room?.phase !== 'finished' || host(room) !== socket.id) return reject('Only the host can return to the lobby.')
+      reset(room)
       publish(room)
     })
     socket.on('move', value => {
-      if (room?.active) room.players.get(socket.id).input = direction(value)
+      if (room) setInput(room, room.players.get(socket.id), value)
     })
     function leave() {
       if (!room) return
       socket.leave(room.code)
-      room.players.delete(socket.id)
+      depart(room, room.players.get(socket.id))
       if (room.players.size) publish(room)
       else rooms.delete(room.code)
       room = undefined
@@ -96,11 +90,9 @@ export function attachRooms(io) {
       previous += step
       tick++
       for (const room of rooms.values()) {
-        if (!room.active) continue
-        for (const player of room.players.values()) advance(player)
-        if (tick % 3 === 0) {
-          const positions = Array.from(room.players.values(), ({id,x,z}) => ({id,x,z}))
-          io.to(room.code).volatile.emit('positions', positions)
+        if (simulate(room)) publish(room)
+        else if (room.phase === 'playing' && tick % 3 === 0) {
+          io.to(room.code).volatile.emit('frame', snapshot(room))
         }
       }
     }

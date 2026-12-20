@@ -114,3 +114,36 @@ kbd {
   header { padding-top: 1vh; }
   footer { font-size: 11px; padding-bottom: 2vh; }
 }
+
+#hud {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: .7em 1.2em;
+  font-variant-numeric: tabular-nums;
+  border-radius: 2em;
+  background: #302949;
+}
+#hud time { color: #ffda84; min-width: 4em; text-align: center; }
+#hud strong { color: #8beacb; }
+#countdown {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #19182d55;
+  font: 1000 clamp(88px, 16vw, 168px)/1 system-ui;
+  text-shadow: 0 7px #7955db, 0 10px 32px #19182d;
+}
+.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #c6b9e9; }
+#outcome { font-size: clamp(28px, 3vw, 42px); line-height: 1.1; overflow-wrap: anywhere; margin-bottom: 10px; }
+ol { margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+ol li::after { content: attr(data-rank); order: -1; width: 1em; color: #c7b1ff; }
+ol strong { color: #f8f7ff; white-space: nowrap; }
+ol li:first-child { background: #a78bfa20; border-radius: 10px; }
+@media (max-width: 740px) {
+  .playing aside { flex-wrap: wrap; row-gap: 10px; }
+  #hud { order: 1; width: 100%; justify-content: center; font-size: 13px; }
+}
+#hud[hidden], #countdown[hidden] { display: none; }

@@ -33,10 +33,22 @@
       <p id="waiting"></p>
       <button id="start">Start Game</button>
     </section>
+    <div id="hud" hidden>
+      <b id="remaining"></b><time></time><strong id="condition"></strong>
+    </div>
+    <section id="results" hidden aria-labelledby="outcome">
+      <div class="eyebrow">Round complete</div>
+      <h2 id="outcome"></h2>
+      <div class="row eyebrow"><span>Standings</span><span>Survival</span></div>
+      <ol></ol>
+      <p id="next"></p>
+      <button id="again">Play Again</button>
+      <button id="back" class="secondary">Return to Lobby</button>
+    </section>
     <div id="status" role="alert">Connecting…</div>
     <button id="leave" class="secondary" hidden>Leave Room</button>
   </aside>
-  <main><canvas aria-label="Crumble arena"></canvas></main>
+  <main><canvas aria-label="Crumble arena"></canvas><div id="countdown" role="status" hidden></div></main>
   <footer hidden>Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></footer>
 </body>
 </html>
