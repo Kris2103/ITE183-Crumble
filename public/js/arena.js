@@ -1,6 +1,5 @@
 ﻿import * as T from '/vendor/three/three.module.js'
-
-export const SIZE = 12
+import { SIZE } from './config.js'
 
 export function createArena() {
   const group = new T.Group()
@@ -44,8 +43,10 @@ export function createArena() {
         tile.falling = performance.now()
       } else {
         mesh.visible = true
+        mesh.scale.setScalar(1)
         mesh.position.y = 0
-        mesh.material.color.set(state === '.' ? tile.color : state === '+' ? 0xffdf48 : 0xff635e)
+        mesh.material.emissive.set(state === '!' ? 0x631204 : 0)
+        mesh.material.color.set(state === '.' ? tile.color : state === '+' ? 0xffd51f : 0xff4540)
       }
     }
   }
@@ -55,6 +56,7 @@ export function createArena() {
       if (state !== 'x' || !mesh.visible) continue
       const t = Math.max(0, now - falling) / 480
       mesh.position.y = -10 * t * t
+      mesh.scale.setScalar(Math.max(0, 1 - t ** 3))
       mesh.visible = t < 1
     }
   }

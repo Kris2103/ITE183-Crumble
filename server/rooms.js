@@ -1,9 +1,9 @@
-﻿import { HZ, depart, reset, setInput, simulate, snapshot } from './round.js'
+﻿import { HZ, SPAWNS } from '../public/js/config.js'
+import { depart, reset, setInput, simulate, snapshot } from './round.js'
 import { randomInt } from 'node:crypto'
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const colors = ['#a78bfa', '#60afff', '#ff91bf', '#6fe2bd', '#ffce64']
-const spawns = [[.5,.5], [-3.5,.5], [.5,-3.5], [.5,4.5], [4.5,.5]]
 const step = 1000 / HZ
 
 export function attachRooms(io) {
@@ -46,7 +46,7 @@ export function attachRooms(io) {
       }
       const others = [...room.players.values()]
       const slot = colors.findIndex(color => !others.some(p => p.color === color))
-      const [x,z] = spawns[slot]
+      const [x,z] = SPAWNS[slot]
       room.players.set(socket.id, { id: socket.id, name, color: colors[slot], x, z, spawn: { x, z }, alive: true })
       socket.join(room.code)
       publish(room)

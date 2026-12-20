@@ -9,7 +9,19 @@
   <script defer src="/socket.io/socket.io.js"></script>
   <script type="module" src="/js/main.js"></script>
 </head>
-<body>
+<body class="home">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="bunny" viewBox="0 0 32 32">
+      <g fill="currentColor">
+        <ellipse cx="10" cy="10" rx="4" ry="9" transform="rotate(-14 10 10)"/>
+        <ellipse cx="22" cy="10" rx="4" ry="9" transform="rotate(14 22 10)"/>
+        <rect x="2" y="10" width="28" height="21" rx="11"/>
+      </g>
+      <ellipse cx="16" cy="21" rx="11" ry="8" fill="#fff5ff"/>
+      <path d="M12 20v2m8-2v2" stroke="#19182d" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M8 23h3m10 0h3" stroke="#ff9ac5" stroke-width="2"/>
+    </symbol>
+  </svg>
   <aside>
     <header>
       <h1>Crumble<span>.</span></h1>
@@ -17,12 +29,12 @@
     </header>
     <form id="home">
       <label for="nickname">Nickname</label>
-      <input id="nickname" placeholder="Your nickname" maxlength="16" required autocomplete="nickname">
-      <button id="create" formnovalidate>Create Room</button>
+      <input id="nickname" placeholder="Enter your nickname" maxlength="16" required autocomplete="nickname">
+      <button id="create" formnovalidate><span aria-hidden="true">＋</span> Create Room</button>
       <div class="divider">or join friends</div>
       <label for="code">Room code</label>
       <div class="join">
-        <input id="code" placeholder="ABC123" maxlength="6" pattern="[a-zA-Z0-9]{6}" required autocomplete="off">
+        <input id="code" spellcheck="false" autocapitalize="characters" placeholder="ABC123" maxlength="6" pattern="[a-zA-Z0-9]{6}" required autocomplete="off">
         <button id="join" class="secondary">Join Room</button>
       </div>
     </form>
@@ -37,8 +49,7 @@
       <b id="remaining"></b><time></time><strong id="condition"></strong>
     </div>
     <section id="results" hidden aria-labelledby="outcome">
-      <div class="eyebrow">Round complete</div>
-      <h2 id="outcome"></h2>
+      <div class="winner"><svg aria-hidden="true"><use href="#bunny"/></svg><h2 id="outcome"></h2></div>
       <div class="row eyebrow"><span>Standings</span><span>Survival</span></div>
       <ol></ol>
       <p id="next"></p>
@@ -49,6 +60,6 @@
     <button id="leave" class="secondary" hidden>Leave Room</button>
   </aside>
   <main><canvas aria-label="Crumble arena"></canvas><div id="countdown" role="status" hidden></div></main>
-  <footer hidden>Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></footer>
+  <footer hidden><span id="spectator" hidden>You fell! Watch the remaining bunnies.</span><div id="keys">Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></div></footer>
 </body>
 </html>

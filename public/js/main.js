@@ -17,7 +17,8 @@ function connect(game) {
   const socket = window.io()
   let active = false
   let ready = false
-  const input = createInput(() => ready || active)
+  let copyTimer
+  const input = createInput(() => ready || active, sendInput)
   let last = { x: 0, z: 0 }
   function sendInput() {
     if (!active || !socket.connected) return
@@ -26,20 +27,26 @@ function connect(game) {
     last = next
     socket.emit('move', next)
   }
-  for (const event of ['keydown','keyup','blur']) window.addEventListener(event, sendInput)
 
   function update(frame) {
     game.sync(frame)
     if (frame) $('time').textContent = frame.seconds.toFixed(1) + ' s'
   }
 
+  function playerRow(player) {
+    const item = document.createElement('li')
+    item.style.setProperty('--color', player.color)
+    item.innerHTML = '<svg aria-hidden="true"><use href="#bunny"/></svg>'
+    return item
+  }
+
   function results(room, host) {
     const winner = room.standings.find(p => p.reason === 'winner')
     $('#outcome').textContent = winner ? winner.name + ' wins!' : "It's a draw!"
-    $('#outcome').style.color = winner?.color ?? '#ffce64'
+    $('.winner').style.color = winner?.color ?? '#ffce64'
+    $('.winner svg').style.display = winner ? '' : 'none'
     $('ol').replaceChildren(...room.standings.map(p => {
-      const item = document.createElement('li')
-      item.style.setProperty('--color', p.color)
+      const item = playerRow(p)
       item.dataset.rank = p.rank
       const name = document.createElement('span')
       name.textContent = p.name + (p.reason === 'left' ? ' (left)' : '')
@@ -55,21 +62,31 @@ function connect(game) {
   }
 
   function show(room) {
+    if (room?.phase !== 'lobby') {
+      clearTimeout(copyTimer)
+      $('#copy').textContent = 'Copy code'
+    }
     const host = room?.host === socket.id
     const playing = room?.phase === 'playing'
     const finished = room?.phase === 'finished'
     ready = room?.phase === 'countdown'
     active = playing && room.players.some(p => p.id === socket.id && p.alive)
     const inGame = ready || playing
-    document.body.classList.toggle('playing', inGame)
+    document.body.className = !room ? 'home' : inGame ? 'playing' : room.phase
     $('#home').hidden = !!room
     $('#lobby').hidden = room?.phase !== 'lobby'
     $('#leave').hidden = !room
     $('#results').hidden = !finished
     $('#hud').hidden = !inGame
     $('#countdown').hidden = !ready
-    $('#countdown').textContent = ready ? room.countdown : ''
-    $('footer').hidden = !ready && !active
+    if (ready && $('#countdown').textContent !== String(room.countdown)) {
+      const number = document.createElement('span')
+      number.textContent = room.countdown
+      $('#countdown').replaceChildren(number)
+    } else if (!ready) $('#countdown').replaceChildren()
+    $('footer').hidden = !inGame
+    $('#keys').hidden = playing && !active
+    $('#spectator').hidden = !playing || active
     status.textContent = ''
     const preview = [{ id: 'preview', name: '', x: 0, z: 0 }]
     game.roster(room?.players ?? preview, socket.id, inGame)
@@ -89,9 +106,10 @@ function connect(game) {
     $('#invite').textContent = room.code
     $('#count').textContent = room.players.length + ' / 5'
     $('ul').replaceChildren(...room.players.map(player => {
-      const item = document.createElement('li')
-      item.style.setProperty('--color', player.color)
-      item.textContent = player.name + (player.id === socket.id ? ' (you)' : '')
+      const item = playerRow(player)
+      const name = document.createElement('span')
+      name.textContent = player.name + (player.id === socket.id ? ' (you)' : '')
+      item.append(name)
       if (player.id === room.host) {
         const badge = document.createElement('strong')
         badge.textContent = 'Host'
@@ -115,6 +133,9 @@ function connect(game) {
       $('#home').requestSubmit($('#join'))
     }
   }
+  $('#home').oninput = () => {
+    if (socket.connected) status.textContent = ''
+  }
   $('#home').onsubmit = event => {
     event.preventDefault()
     const name = $('#nickname').value.trim()
@@ -122,6 +143,7 @@ function connect(game) {
       status.textContent = 'Enter a nickname first.'
       return $('#nickname').focus()
     }
+    status.textContent = event.submitter === $('#create') ? 'Creating room…' : 'Joining room…'
     send('enter', { name, create: event.submitter === $('#create'), code: $('#code').value })
   }
   $('#start').onclick = () => send('start')
@@ -129,20 +151,33 @@ function connect(game) {
   $('#back').onclick = () => send('lobby')
   $('#leave').onclick = () => send('leave')
   $('#copy').onclick = async () => {
+    const code = $('#invite').textContent
     try {
-      await navigator.clipboard.writeText($('#invite').textContent)
+      await navigator.clipboard.writeText(code)
+      if ($('#lobby').hidden || $('#invite').textContent !== code) return
+      clearTimeout(copyTimer)
       $('#copy').textContent = 'Copied!'
-      setTimeout(() => { $('#copy').textContent = 'Copy code' }, 1600)
+      copyTimer = setTimeout(() => { $('#copy').textContent = 'Copy code' }, 1600)
     } catch {
+      if ($('#lobby').hidden || $('#invite').textContent !== code) return
       status.textContent = 'Select the room code and copy it manually.'
     }
   }
   socket.on('room', show)
   socket.on('frame', update)
   socket.on('notice', message => { status.textContent = message })
-  socket.on('connect', () => show(null))
+  function connection(online) {
+    $('#create').disabled = $('#join').disabled = !online
+    status.classList.toggle('offline', !online)
+  }
+  connection(false)
+  socket.on('connect', () => {
+    connection(true)
+    show(null)
+  })
   socket.on('connect_error', () => { status.textContent = 'Cannot reach the server. Retrying…' })
   socket.on('disconnect', () => {
+    connection(false)
     show(null)
     status.textContent = 'Connection lost. Reconnecting…'
   })

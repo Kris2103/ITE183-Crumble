@@ -1,4 +1,5 @@
-﻿import * as T from '/vendor/three/three.module.js'
+﻿import { placeLabels } from './labels.js'
+import * as T from '/vendor/three/three.module.js'
 import { createArena } from './arena.js'
 import { createPlayer, updatePlayer } from './player.js'
 
@@ -24,9 +25,10 @@ export function startGame(canvas, context) {
   const arena = createArena()
   scene.add(arena.group)
   const avatars = new Map()
+  let width, height
   function resize() {
-    const width = canvas.clientWidth || 1
-    const height = canvas.clientHeight || 1
+    width = canvas.clientWidth || 1
+    height = canvas.clientHeight || 1
     const aspect = width / height
     const halfHeight = Math.max(5.95, 9.2 / aspect)
     camera.left = -halfHeight * aspect
@@ -36,6 +38,10 @@ export function startGame(canvas, context) {
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
     renderer.setSize(width, height, false)
+    for (const avatar of avatars.values()) {
+      avatar.w = avatar.label.offsetWidth
+      avatar.h = avatar.label.offsetHeight
+    }
   }
   new ResizeObserver(resize).observe(canvas)
   resize()
@@ -59,9 +65,10 @@ export function startGame(canvas, context) {
       const model = createPlayer(player.color)
       scene.add(model)
       const label = document.createElement('span')
-      label.className = 'label'
+      label.className = player.id === self ? 'label self' : 'label'
+      label.title = player.name
       label.style.borderColor = player.color
-      label.textContent = player.name + (player.id === self ? ' (you)' : '')
+      label.textContent = player.name + (player.id === self ? ' · You' : '')
       canvas.parentElement.append(label)
       avatars.set(player.id, { model, label, position: { ...player }, target: player })
     }
@@ -70,6 +77,7 @@ export function startGame(canvas, context) {
       avatar.label.hidden = !active || player.alive === false
       if (player.alive !== false) {
         avatar.model.visible = true
+        avatar.model.scale.setScalar(1)
         avatar.falling = null
         if (!active) Object.assign(avatar.position, player)
       }
@@ -94,7 +102,8 @@ export function startGame(canvas, context) {
     const blend = 1 - Math.exp(-Math.max(0, now - previous) / 42)
     previous = now
     arena.animate(now)
-    for (const { model, position, target, label, falling } of avatars.values()) {
+    const labels = []
+    for (const { model, position, target, label, falling, w, h } of avatars.values()) {
       const dx = target.x - position.x
       const dz = target.z - position.z
       position.x += dx * blend
@@ -103,14 +112,18 @@ export function startGame(canvas, context) {
       if (falling != null) {
         const t = Math.max(0, now - falling) / 600
         model.position.y = -12 * t * t
-        model.rotation.z = t * 2
+        model.rotation.z = t * t * 2
+        model.scale.setScalar(Math.max(0, 1 - t ** 3))
         model.visible = t < 1
       }
       if (!label.hidden) {
         point.set(position.x, 1.52, position.z).project(camera)
-        label.style.left = (point.x + 1) * 50 + '%'
-        label.style.top = (1 - point.y) * 50 + '%'
+        labels.push({ label, w, h, x: (point.x + 1) * width / 2, y: (1 - point.y) * height / 2 })
       }
+    }
+    placeLabels(labels, width, height)
+    for (const { label, left, top } of labels) {
+      label.style.transform = `translate3d(${left}px,${top}px,0)`
     }
     renderer.render(scene, camera)
     requestAnimationFrame(frame)

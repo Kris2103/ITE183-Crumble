@@ -1,7 +1,7 @@
-﻿export const HZ = 60
-const width = 12
-const lifetime = 48 // 800 ms at 60 Hz
-const warning = 15
+﻿import { SIZE as width, HZ, SPEED, TILE_SECONDS, WARNING_SECONDS, COUNTDOWN_SECONDS } from '../public/js/config.js'
+
+const lifetime = Math.round(TILE_SECONDS * HZ)
+const warning = Math.round(WARNING_SECONDS * HZ)
 
 export function direction(value) {
   const { x, z } = value ?? {}
@@ -11,8 +11,8 @@ export function direction(value) {
 }
 
 export function advance(player) {
-  player.x += player.input.x * 4.5 / HZ
-  player.z += player.input.z * 4.5 / HZ
+  player.x += player.input.x * SPEED / HZ
+  player.z += player.input.z * SPEED / HZ
 }
 
 // The visual seams belong to adjacent cells. An exact seam goes to the higher index.
@@ -25,7 +25,7 @@ export function tileAt(x, z) {
 
 export function reset(room, start = false) {
   room.phase = start ? 'countdown' : 'lobby'
-  room.tick = start ? -3 * HZ : 0
+  room.tick = start ? -COUNTDOWN_SECONDS * HZ : 0
   room.expires = Array(width * width).fill(null)
   room.standings = []
   room.departed = []
