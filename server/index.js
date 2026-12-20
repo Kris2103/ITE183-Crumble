@@ -1,3 +1,4 @@
+import { attachRooms } from './rooms.js'
 import express from 'express'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
@@ -5,7 +6,7 @@ import { Server } from 'socket.io'
 
 const app = express()
 const server = createServer(app)
-new Server(server)
+attachRooms(new Server(server))
 
 const directory = path => fileURLToPath(new URL(path, import.meta.url))
 app.use(express.static(directory('../public/')))

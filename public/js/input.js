@@ -1,11 +1,11 @@
-﻿const keys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'])
+const keys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'])
 
-export function createInput() {
+export function createInput(enabled) {
   const held = new Set()
   const clear = () => held.clear()
   window.addEventListener('blur', clear)
   window.addEventListener('keydown', event => {
-    if (!keys.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
+    if (!enabled() || !keys.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
     event.preventDefault()
     held.add(event.code)
   })

@@ -3,23 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Crumble · Practice</title>
+  <title>Crumble</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/css/style.css">
+  <script defer src="/socket.io/socket.io.js"></script>
   <script type="module" src="/js/main.js"></script>
 </head>
 <body>
-  <header>
-    <div>
+  <aside>
+    <header>
       <h1>Crumble<span>.</span></h1>
       <p>Outrun the fall. Outlast them all.</p>
-    </div>
-    <button type="button"><span aria-hidden="true">↺</span> Reset position</button>
-  </header>
-  <main>
-    <canvas aria-label="Crumble practice arena"></canvas>
-    <p role="alert" hidden>WebGL2 is unavailable. Enable hardware acceleration and restart your browser, or try another WebGL2-compatible browser.</p>
-  </main>
-  <footer>Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></footer>
+    </header>
+    <form id="home">
+      <label for="nickname">Nickname</label>
+      <input id="nickname" placeholder="Your nickname" maxlength="16" required autocomplete="nickname">
+      <button id="create" formnovalidate>Create Room</button>
+      <div class="divider">or join friends</div>
+      <label for="code">Room code</label>
+      <div class="join">
+        <input id="code" placeholder="ABC123" maxlength="6" pattern="[a-zA-Z0-9]{6}" required autocomplete="off">
+        <button id="join" class="secondary">Join Room</button>
+      </div>
+    </form>
+    <section id="lobby" hidden>
+      <div class="row"><h2>Room lobby</h2><strong id="count"></strong></div>
+      <div class="row invitation"><b id="invite"></b><button id="copy" class="secondary">Copy code</button></div>
+      <ul></ul>
+      <p id="waiting"></p>
+      <button id="start">Start Game</button>
+    </section>
+    <div id="status" role="alert">Connecting…</div>
+    <button id="leave" class="secondary" hidden>Leave Room</button>
+  </aside>
+  <main><canvas aria-label="Crumble arena"></canvas></main>
+  <footer hidden>Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></footer>
 </body>
 </html>

@@ -1,47 +1,97 @@
-﻿body {
+﻿* { box-sizing: border-box; }
+[hidden], :empty:is(#status, #waiting) { display: none; }
+body {
   margin: 0;
-  height: 100dvh;
+  min-height: 100dvh;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(320px, 32%) 1fr;
+  padding: 0 4vw;
+  align-items: center;
+  gap: 2vw;
   color: #f8f7ff;
   font: 500 15px system-ui, sans-serif;
-  background: radial-gradient(ellipse at 50% 55%, #393062, transparent 65%), #19182d;
+  background: radial-gradient(ellipse at 65% 50%, #393062, transparent 65%), #19182d;
 }
-
-header, footer, button {
-  display: flex;
-  align-items: center;
-}
-
-header {
-  justify-content: space-between;
-  padding: 3vh 4vw 0;
-}
-
-h1 {
-  margin: 0;
-  font: 1000 clamp(30px, 4vw, 52px)/1 system-ui;
-  letter-spacing: -.065em;
-  color: #a78bfa;
-}
-
+aside { width: min(100%, 400px); margin: auto; padding: 28px 0; }
+h1 { margin: 0; font: 1000 clamp(52px, 6vw, 80px)/1 system-ui; letter-spacing: -.065em; color: #a78bfa; }
 h1 span { color: #ffbad9; }
-p { margin: .45em 0 0; color: #d6ceeb; font-size: clamp(11px, 1.25vw, 16px); }
-button {
-  gap: .45em;
-  background: #302a4b;
+p { margin: .45em 0 0; color: #d6ceeb; }
+form, section { display: grid; gap: 12px; margin-top: 32px; }
+label { font-weight: 700; }
+button, input {
+  min-width: 0;
+  padding: 13px 16px;
+  border-radius: 14px;
+  font: 700 16px system-ui;
   color: inherit;
-  font: 650 clamp(12px, 1.2vw, 15px) system-ui;
   border: 1px solid #635585;
-  border-radius: 2em;
-  padding: .6em 1em;
-  cursor: pointer;
 }
-button span { font-size: 1.4em; color: #cbb6ff; }
-button:hover { background: #524078; }
-main { position: relative; display: grid; place-items: center; }
+input { background: #141328; }
+input::placeholder { color: #928bab; font-weight: 500; }
+button { cursor: pointer; background: #b79aff; color: #211737; border-color: transparent; }
+button:hover { filter: brightness(1.12); }
+button:disabled { opacity: .55; cursor: default; }
+.secondary { background: #342f50; color: #f8f7ff; border-color: #635585; }
+.divider, .row, li, footer, .playing aside { display: flex; align-items: center; }
+.divider { gap: 14px; color: #bbb0da; font-size: 13px; margin: 6px 0; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #494063; }
+.join { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+#code, #invite { text-transform: uppercase; letter-spacing: .14em; }
+#invite { user-select: all; font-size: 24px; }
+.row, .playing aside { justify-content: space-between; }
+h2 { margin: 0; font-size: 21px; }
+strong { color: #c7b1ff; }
+.invitation { padding: 12px; background: #292442; border-radius: 16px; }
+.invitation button { font-size: 14px; padding: 10px; }
+ul { padding: 0; margin: 0; }
+li { gap: 12px; padding: 11px 4px; border-bottom: 1px solid #40395a; overflow-wrap: anywhere; }
+li::before {
+  content: '';
+  width: 19px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color);
+  box-shadow: -5px -8px 0 -6px var(--color), 5px -8px 0 -6px var(--color);
+}
+li strong { margin-left: auto; color: #ffce64; font-size: 13px; }
+#status { margin-top: 12px; color: #ffbad9; }
+#leave { margin-top: 12px; width: 100%; }
+main { position: relative; height: 92dvh; min-width: 0; }
 canvas { position: absolute; width: 100%; height: 100%; }
-[role=alert] { max-width: 32em; padding: 1em; }
+.label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: #19182deb;
+  padding: 2px 7px;
+  border: 1px solid;
+  border-radius: 10px;
+  font-size: clamp(10px, 1.1vw, 14px);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.playing {
+  height: 100dvh;
+  grid-template-columns: 100%;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0;
+  padding: 0;
+  background-position: center;
+  overflow: hidden;
+}
+.playing aside { width: 100%; padding: 2vh 4vw 0; }
+.playing h1 { font-size: clamp(28px, 4vw, 52px); }
+.playing p { font-size: clamp(10px, 1.25vw, 16px); }
+.playing #leave { margin: 0; width: auto; font-size: 13px; padding: 10px; }
+.playing main { height: 100%; overflow: hidden; }
+@media (max-width: 740px) {
+  body { grid-template-columns: 100%; align-content: center; gap: 0; }
+  aside { padding: 18px 0; }
+  main { height: min(52vw, 32dvh); }
+  form, section { margin-top: 20px; gap: 9px; }
+  .label { max-width: 23vw; text-overflow: ellipsis; overflow: hidden; }
+}
 footer {
   justify-content: center;
   gap: .45em;

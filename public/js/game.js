@@ -1,17 +1,8 @@
-﻿import * as T from '/vendor/three/three.module.js'
-import { createArena, SIZE } from './arena.js'
+import * as T from '/vendor/three/three.module.js'
+import { createArena } from './arena.js'
 import { createPlayer, updatePlayer } from './player.js'
 
-const limit = SIZE / 2 - .5
-const speed = 4.5
-const clamp = value => Math.max(-limit, Math.min(limit, value))
-
-export function move(position, direction, delta) {
-  position.x = clamp(position.x + direction.x * speed * delta)
-  position.z = clamp(position.z + direction.z * speed * delta)
-}
-
-export function startGame(canvas, context, input) {
+export function startGame(canvas, context) {
   const renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
@@ -31,10 +22,8 @@ export function startGame(canvas, context, input) {
   scene.add(new T.AmbientLight(0xdbceff, 1.55), sun)
 
   const arena = createArena()
-  const player = createPlayer()
-  scene.add(arena.group, player)
-  const position = { x: 0, z: 0 }
-
+  scene.add(arena.group)
+  const avatars = new Map()
   function resize() {
     const width = canvas.clientWidth || 1
     const height = canvas.clientHeight || 1
@@ -51,20 +40,62 @@ export function startGame(canvas, context, input) {
   new ResizeObserver(resize).observe(canvas)
   resize()
 
-  let previous
+  function roster(players, self, active) {
+    const ids = new Set(players.map(p => p.id))
+    for (const [id, avatar] of avatars) {
+      if (ids.has(id)) continue
+      scene.remove(avatar.model)
+      avatar.model.traverse(part => {
+        if (part.isMesh) {
+          part.geometry.dispose()
+          part.material.dispose()
+        }
+      })
+      avatar.label.remove()
+      avatars.delete(id)
+    }
+    for (const player of players) {
+      if (avatars.has(player.id)) continue
+      const model = createPlayer(player.color)
+      scene.add(model)
+      const label = document.createElement('span')
+      label.className = 'label'
+      label.style.borderColor = player.color
+      label.textContent = player.name + (player.id === self ? ' (you)' : '')
+      canvas.parentElement.append(label)
+      avatars.set(player.id, { model, label, position: { ...player }, target: player })
+    }
+    for (const avatar of avatars.values()) avatar.label.hidden = !active
+    resize()
+  }
+
+  function positions(snapshot) {
+    for (const player of snapshot) {
+      const avatar = avatars.get(player.id)
+      if (avatar) avatar.target = player
+    }
+  }
+
+  const point = new T.Vector3()
+  let previous = performance.now()
   function frame(now) {
-    const delta = previous === undefined ? 0 : Math.min((now - previous) / 1000, .1)
+    const blend = 1 - Math.exp(-Math.max(0, now - previous) / 42)
     previous = now
-    const direction = input.read()
-    move(position, direction, delta)
-    updatePlayer(player, position, now / 1000, direction.x || direction.z)
+    for (const { model, position, target, label } of avatars.values()) {
+      const dx = target.x - position.x
+      const dz = target.z - position.z
+      position.x += dx * blend
+      position.z += dz * blend
+      updatePlayer(model, position, now / 1000, Math.hypot(dx,dz) > .01)
+      if (!label.hidden) {
+        point.set(position.x, 1.52, position.z).project(camera)
+        label.style.left = (point.x + 1) * 50 + '%'
+        label.style.top = (1 - point.y) * 50 + '%'
+      }
+    }
     renderer.render(scene, camera)
     requestAnimationFrame(frame)
   }
   requestAnimationFrame(frame)
-
-  return function reset() {
-    input.clear()
-    position.x = position.z = 0
-  }
+  return { roster, positions }
 }
