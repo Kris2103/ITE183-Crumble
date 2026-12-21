@@ -61,11 +61,3 @@ Only the host runs Node.js. Connect everyone to the same trusted network. Use th
 ## Limitations
 
 Rooms live in memory. Empty rooms disappear and restarting the server clears all rooms. Disconnecting during play counts as elimination for a living player. Reconnection returns to the home screen. The compact layout still needs a keyboard. LAN play uses plain HTTP with room codes and no accounts. Use a trusted network only.
-
-## Group members
-
-1. [Member 1 name]
-2. [Member 2 name]
-3. [Member 3 name]
-4. [Member 4 name]
-5. [Member 5 name]
