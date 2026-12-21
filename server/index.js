@@ -6,11 +6,13 @@ import { fileURLToPath } from 'node:url'
 import { Server } from 'socket.io'
 
 const app = express()
+// Express serves the game files and Socket.IO uses the same server for live updates.
 const server = createServer(app)
 attachRooms(new Server(server))
 
 const directory = path => fileURLToPath(new URL(path, import.meta.url))
 app.use(express.static(directory('../public/')))
+// This makes the installed Three.js files available to the browser.
 app.use('/vendor/three', express.static(directory('../node_modules/three/build/')))
 
 // Stay local unless the host selects an interface for a trusted LAN.

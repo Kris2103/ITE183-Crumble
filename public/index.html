@@ -27,6 +27,7 @@
       <h1>Crumble<span>.</span></h1>
       <p>Outrun the fall. Outlast them all.</p>
     </header>
+    <!-- The home screen and lobby share the same page. main.js switches between them. -->
     <form id="home">
       <label for="nickname">Nickname</label>
       <input id="nickname" placeholder="Enter your nickname" maxlength="16" required autocomplete="nickname">
@@ -59,6 +60,7 @@
     <div id="status" role="alert">Connecting…</div>
     <button id="leave" class="secondary" hidden>Leave Room</button>
   </aside>
+  <!-- Three.js draws the arena here. The countdown sits on top of the canvas. -->
   <main><canvas aria-label="Crumble arena"></canvas><div id="countdown" role="status" hidden></div></main>
   <footer hidden><span id="spectator" hidden>You fell! Watch the remaining bunnies.</span><div id="keys">Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></div></footer>
 </body>

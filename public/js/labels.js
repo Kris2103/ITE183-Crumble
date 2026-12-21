@@ -6,6 +6,7 @@ export function placeLabels(labels, width, height) {
     const { w, h } = box
     box.left = Math.max(2, Math.min(width - w - 2, box.x - w / 2))
     const preferred = Math.min(height - h - 2, Math.max(2, box.y - h))
+    // Only names that overlap sideways need to be checked for vertical space.
     const near = placed.filter(other =>
       box.left + w + 3 > other.left && other.left + other.w + 3 > box.left)
     const above = near.map(other => other.top - h - 3).filter(y => y <= preferred)

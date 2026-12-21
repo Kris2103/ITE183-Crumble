@@ -1,6 +1,7 @@
 ﻿* { box-sizing: border-box; }
 [hidden], .symbols, :is(#status, #waiting, #next):empty { display: none !important; }
 
+/* The menu sits on the left and the WebGL arena fills the remaining space. */
 body {
   margin: 0;
   min-height: 100dvh;
@@ -124,6 +125,7 @@ body:not(.playing) main::after { left: 80%; top: 74%; color: #ffbad9; transform:
   box-shadow: 0 2px 5px #19182d42;
 }
 .label.self { color: #19182d; background: #f8f7ff; border-width: 2px; }
+/* During a round, the arena gets the full width between the HUD and the controls. */
 .playing {
   height: 100dvh;
   grid-template-columns: 100%;
@@ -190,6 +192,7 @@ ol { font-variant-numeric: tabular-nums; }
 ol li::after { content: attr(data-rank); order: -1; width: 1em; color: #c7b1ff; }
 ol strong { color: #f8f7ff; white-space: nowrap; }
 ol li[data-rank="1"] { background: #40355f; border-color: var(--color); }
+/* Stack the menu and arena on phones and portrait tablets. */
 @media (max-width: 740px), (max-width: 960px) and (orientation: portrait) {
   body { grid-template-columns: 100%; align-content: center; gap: 0; }
   aside { padding: 20px 0; }

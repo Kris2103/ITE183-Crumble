@@ -1,8 +1,10 @@
 ﻿const keys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'])
 
 export function createInput(enabled, changed) {
+  // A Set remembers which keys are down, including two keys held for a diagonal.
   const held = new Set()
   const clear = () => held.clear()
+  // If we switch tabs, we might miss the keyup event. Tell the server to stop moving.
   function release() {
     clear()
     changed()
@@ -27,6 +29,7 @@ export function createInput(enabled, changed) {
     const right = down('D', 'Right') - down('A', 'Left')
     const forward = down('W', 'Up') - down('S', 'Down')
     // Rotate screen directions onto the ground plane and normalize.
+    // The camera faces the grid at 45 degrees, so moving up changes both X and Z.
     const length = Math.hypot(right, forward) * Math.SQRT2
     if (!length) return { x: 0, z: 0 }
     return { x: (right - forward) / length, z: (-right - forward) / length }

@@ -4,6 +4,7 @@ import { createInput } from './input.js'
 const $ = selector => document.querySelector(selector)
 const canvas = $('canvas')
 const status = $('#status')
+// Ask the browser for WebGL2 before trying to draw the arena.
 const context = canvas.getContext('webgl2', { antialias: true, alpha: true })
 
 if (!context) {
@@ -20,6 +21,7 @@ function connect(game) {
   let copyTimer
   const input = createInput(() => ready || active, sendInput)
   let last = { x: 0, z: 0 }
+  // Send a direction change once. The server keeps moving us until we change direction or stop.
   function sendInput() {
     if (!active || !socket.connected) return
     const next = input.read()
@@ -61,6 +63,7 @@ function connect(game) {
       room.players.length < 2 ? 'Return to the lobby to invite another player.' : ''
   }
 
+  // The server sends the room phase so everyone sees the same stage of the game.
   function show(room) {
     if (room?.phase !== 'lobby') {
       clearTimeout(copyTimer)
@@ -88,6 +91,7 @@ function connect(game) {
     $('#keys').hidden = playing && !active
     $('#spectator').hidden = !playing || active
     status.textContent = ''
+    // Before joining a room, we show one sample bunny on the home screen.
     const preview = [{ id: 'preview', name: '', x: 0, z: 0 }]
     game.roster(room?.players ?? preview, socket.id, inGame)
     update(room)
@@ -163,6 +167,7 @@ function connect(game) {
       status.textContent = 'Select the room code and copy it manually.'
     }
   }
+  // Room events update the whole screen. Frame events just refresh the moving game and clock.
   socket.on('room', show)
   socket.on('frame', update)
   socket.on('notice', message => { status.textContent = message })

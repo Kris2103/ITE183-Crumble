@@ -8,6 +8,7 @@ export function startGame(canvas, context) {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   const scene = new T.Scene()
+  // An orthographic camera keeps the far tiles the same size as the near ones.
   const camera = new T.OrthographicCamera()
   camera.position.set(12, 12, 12)
   camera.lookAt(0, .35, 0)
@@ -30,6 +31,7 @@ export function startGame(canvas, context) {
     width = canvas.clientWidth || 1
     height = canvas.clientHeight || 1
     const aspect = width / height
+    // Show more vertical space on narrow screens so both side corners stay visible.
     const halfHeight = Math.max(5.95, 9.2 / aspect)
     camera.left = -halfHeight * aspect
     camera.right = halfHeight * aspect
@@ -46,11 +48,13 @@ export function startGame(canvas, context) {
   new ResizeObserver(resize).observe(canvas)
   resize()
 
+  // Match bunnies to socket IDs so players can share a nickname without sharing a model.
   function roster(players, self, active) {
     const ids = new Set(players.map(p => p.id))
     for (const [id, avatar] of avatars) {
       if (ids.has(id)) continue
       scene.remove(avatar.model)
+      // Free the graphics resources for a bunny that left the room.
       avatar.model.traverse(part => {
         if (part.isMesh) {
           part.geometry.dispose()
@@ -99,6 +103,7 @@ export function startGame(canvas, context) {
   const point = new T.Vector3()
   let previous = performance.now()
   function frame(now) {
+    // Between server updates, move a little closer to the latest position each frame.
     const blend = 1 - Math.exp(-Math.max(0, now - previous) / 42)
     previous = now
     arena.animate(now)
@@ -117,6 +122,7 @@ export function startGame(canvas, context) {
         model.visible = t < 1
       }
       if (!label.hidden) {
+        // Project a point above the ears onto the screen so the name follows the bunny.
         point.set(position.x, 1.52, position.z).project(camera)
         labels.push({ label, w, h, x: (point.x + 1) * width / 2, y: (1 - point.y) * height / 2 })
       }
@@ -125,6 +131,7 @@ export function startGame(canvas, context) {
     for (const { label, left, top } of labels) {
       label.style.transform = `translate3d(${left}px,${top}px,0)`
     }
+    // Draw the scene, then ask the browser to run this loop again before the next repaint.
     renderer.render(scene, camera)
     requestAnimationFrame(frame)
   }

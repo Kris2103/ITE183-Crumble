@@ -4,6 +4,7 @@ import { SIZE } from './config.js'
 export function createArena() {
   const group = new T.Group()
   const tiles = []
+  // Draw the outline of one rounded tile, then give it thickness with ExtrudeGeometry.
   const shape = new T.Shape()
   shape.moveTo(-.37, -.425)
   for (let i = 0; i < 4; i++) {
@@ -18,6 +19,7 @@ export function createArena() {
   geometry.rotateX(-Math.PI / 2)
   geometry.translate(0, -.355, 0)
 
+  // All 144 tiles share the same shape, but each has its own color and position.
   for (let row = 0; row < SIZE; row++) {
     for (let col = 0; col < SIZE; col++) {
       const color = new T.Color(0xc1b5ff)
@@ -33,6 +35,7 @@ export function createArena() {
       tiles.push({ row, col, state: '.', color, mesh })
     }
   }
+  // Read the tile symbols sent by snapshot() in server/round.js.
   function sync(states) {
     for (const [i, tile] of tiles.entries()) {
       const state = states?.[i] ?? '.'
@@ -51,6 +54,7 @@ export function createArena() {
     }
   }
 
+  // The server has already removed the tile from play. We just animate its fall.
   function animate(now) {
     for (const { mesh, state, falling } of tiles) {
       if (state !== 'x' || !mesh.visible) continue
