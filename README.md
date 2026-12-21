@@ -45,6 +45,15 @@ Only the host runs Node.js. Connect everyone to the same trusted network. Use th
 
 **Connection checks.** Confirm the printed URL works on the host first. From a second Windows laptop run [`Test-NetConnection 192.168.1.25 -Port 3000`](https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection?view=windowsserver2025-ps) with the actual host IP and port. If `TcpTestSucceeded` is false, recheck the address and ask whether the network isolates clients. In [Windows Security → Firewall & network protection](https://support.microsoft.com/en-us/windows/security/windows-security/firewall-and-network-protection-in-the-windows-security-app), inspect the active profile and existing Node.js permissions. Keep the firewall enabled. Ask the administrator about blocked connections on managed networks. Do not enable public access or router port forwarding.
 
+## Deploy on Render
+
+1. Create a [Render Web Service](https://render.com/docs/web-services) from the repository using the Node runtime and the repository root.
+2. Set the build command to `npm ci` and the start command to `npm start`.
+3. Leave `CRUMBLE_HOST` unset or set it to `0.0.0.0`. Render supplies `RENDER=true` and `PORT`. Crumble uses that port for both Express and Socket.IO.
+4. Use one instance because rooms live in memory. After deployment, open the service's HTTPS URL in two tabs, create a room in one and join from the other. Start a round to check synchronization.
+
+Redeploying clears active rooms. Keep `RENDER` unset on local machines.
+
 ## Technology and architecture
 
 - **Browser** — HTML, CSS and JavaScript modules handle screens and keyboard input. Three.js renders procedural bunnies, 144 tiles and shadows with WebGL2 through a fixed orthographic camera. Clients interpolate positions and animate falls.

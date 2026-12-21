@@ -15,10 +15,11 @@ app.use(express.static(directory('../public/')))
 // This makes the installed Three.js files available to the browser.
 app.use('/vendor/three', express.static(directory('../node_modules/three/build/')))
 
-// Stay local unless the host selects an interface for a trusted LAN.
-const host = process.env.CRUMBLE_HOST || '127.0.0.1'
-if (!isIPv4(host) || host === '0.0.0.0') {
-  throw new Error('Set CRUMBLE_HOST to a specific local IPv4 address or leave it unset.')
+// Render needs all interfaces. Local play stays on loopback unless a LAN address is selected.
+const onRender = process.env.RENDER === 'true'
+const host = process.env.CRUMBLE_HOST ?? (onRender ? '0.0.0.0' : '127.0.0.1')
+if (!isIPv4(host) || (!onRender && host === '0.0.0.0')) {
+  throw new Error('Set CRUMBLE_HOST to a specific IPv4 address or leave it unset. Only Render can use 0.0.0.0.')
 }
 server.listen(process.env.PORT || 3000, host, () => {
   console.log(`Crumble running at http://${host}:${server.address().port}`)
