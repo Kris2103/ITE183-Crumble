@@ -4,7 +4,7 @@
 
 Crumble is a real-time browser survival game for **ITE 183 Lab 4 – In-Browser Graphics & Multiplayer Loop**. Two to five players race across a floating 12 × 12 arena. Every step starts a countdown beneath your bunny. Be the last one standing.
 
-![Five bunnies on the WebGL2 arena with yellow and coral warning tiles](docs/gameplay.png)
+![Five bunnies on the WebGL2 arena with yellow and coral warning tiles](images/gameplay.png)
 
 
 ## Game Overview
