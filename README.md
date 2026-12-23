@@ -4,6 +4,8 @@
 
 Crumble is a real-time browser survival game for **ITE 183 Lab 4 – In-Browser Graphics & Multiplayer Loop**. Two to five players race across a floating 12 × 12 arena. Every step starts a countdown beneath your bunny. Be the last one standing.
 
+**Play Crumble:** [https://ite183-crumble.onrender.com/](https://ite183-crumble.onrender.com/)
+
 ![Five bunnies on the WebGL2 arena with yellow and coral warning tiles](Images/gameplay.png)
 
 
@@ -42,12 +44,14 @@ Crumble supports **2–5 players** in a shared arena. Players must move strategi
 
 ## Technologies Used
 
-- **HTML, CSS, and JavaScript** – Game interface and client-side functionality.
-- **Three.js** – 3D arena and character rendering.
-- **WebGL2** – Graphics rendering.
-- **Node.js** – Server-side runtime.
-- **Express.js** – Web server.
-- **Socket.IO** – Real-time multiplayer communication.
+[![HTML5](https://img.shields.io/badge/HTML5-Web-orange)](https://developer.mozilla.org/docs/Web/HTML)
+[![CSS3](https://img.shields.io/badge/CSS3-Styles-blue)](https://developer.mozilla.org/docs/Web/CSS)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-yellow)](https://developer.mozilla.org/docs/Web/JavaScript)
+[![Three.js](https://img.shields.io/badge/Three.js-0.187-black)](https://threejs.org/)
+[![WebGL2](https://img.shields.io/badge/WebGL2-Rendering-red)](https://developer.mozilla.org/docs/Web/API/WebGL2RenderingContext)
+[![Node.js](https://img.shields.io/badge/Node.js-Runtime-green)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-5-lightgrey)](https://expressjs.com/)
+[![Socket.IO](https://img.shields.io/badge/Socket.IO-4.8-white)](https://socket.io/)
 
 ## Running the Project Locally
 
