@@ -223,3 +223,15 @@ ol li[data-rank="1"] { background: #40355f; border-color: var(--color); }
   #hud { font-size: 11px; padding: 6px 8px; gap: 6px; }
   footer { font-size: 11px; padding-bottom: 2vh; }
 }
+
+#touch-controls { display: none; }
+@media (pointer: coarse) {
+  .playing footer { justify-content: space-around; padding: 0 10px max(10px, env(safe-area-inset-bottom)); min-height: 132px; }
+  .playing #keys { display: none; }
+  #touch-controls { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 46px); gap: 5px; touch-action: none; }
+  #touch-controls button { padding: 0; min-height: 44px; font-size: 20px; border-radius: 13px; user-select: none; -webkit-user-select: none; touch-action: none; }
+  #touch-controls [data-direction="up"] { grid-column: 2; grid-row: 1; }
+  #touch-controls [data-direction="left"] { grid-column: 1; grid-row: 2; }
+  #touch-controls [data-direction="down"] { grid-column: 2; grid-row: 2; }
+  #touch-controls [data-direction="right"] { grid-column: 3; grid-row: 2; }
+}

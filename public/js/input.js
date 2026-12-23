@@ -23,6 +23,22 @@ export function createInput(enabled, changed) {
   window.addEventListener('keyup', event => {
     if (held.delete(event.code)) changed()
   })
+  document.querySelectorAll('#touch-controls [data-direction]').forEach(button => {
+    const code = { up: 'KeyW', left: 'KeyA', down: 'KeyS', right: 'KeyD' }[button.dataset.direction]
+    button.addEventListener('pointerdown', event => {
+      if (!enabled()) return
+      event.preventDefault()
+      button.setPointerCapture(event.pointerId)
+      if (!held.has(code)) { held.add(code); changed() }
+    })
+    const release = event => {
+      if (held.delete(code)) changed()
+      if (button.hasPointerCapture(event.pointerId)) button.releasePointerCapture(event.pointerId)
+    }
+    button.addEventListener('pointerup', release)
+    button.addEventListener('pointercancel', release)
+    button.addEventListener('lostpointercapture', () => { if (held.delete(code)) changed() })
+  })
   const down = (letter, arrow) => held.has('Key' + letter) || held.has('Arrow' + arrow)
 
   function read() {
