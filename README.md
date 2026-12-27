@@ -11,7 +11,7 @@
 [![Express](https://img.shields.io/badge/Express-5-lightgrey)](https://expressjs.com/)
 [![Socket.IO](https://img.shields.io/badge/Socket.IO-4.8-white)](https://socket.io/)
 
-Crumble is a real-time browser survival game for **ITE 183 Lab 4 – In-Browser Graphics & Multiplayer Loop**. Two to five players race across a floating 12 × 12 arena. Every step starts a countdown beneath your bunny. Be the last one standing.
+Crumble is a real-time browser survival game for **ITE183 Lab 4 – In-Browser Graphics & Multiplayer Loop**. Two to five players race across a floating 12 × 12 arena. Every step starts a countdown beneath your bunny. Be the last one standing.
 
 **Play Crumble:** [https://ite183-crumble.onrender.com/](https://ite183-crumble.onrender.com/)
 
